@@ -294,7 +294,7 @@ def detect_host() -> SimpleNamespace:
 
 class EvalContext:
     __slots__ = ('cwd', 'env', 'host', 'path', 'shlex')
-    def rule(self, outputs, inputs, *, cmd=None, depfile=None, order_only_inputs=None,
+    def rule(self, outputs, inputs, /, *, cmd=None, depfile=None, order_only_inputs=None,
              msvc_show_includes=False, allow_output=False, output_exclude=None, latency=1) -> None:
         frame = inspect.currentframe()
         assert frame is not None
