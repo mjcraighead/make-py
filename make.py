@@ -353,7 +353,8 @@ BANNED_AST_NODES = (
     ast.With, ast.AsyncFunctionDef, ast.AsyncFor, ast.AsyncWith,
     ast.Global, ast.Nonlocal, ast.Delete, ast.ClassDef,
     ast.Try, ast.Raise, ast.Yield, ast.YieldFrom, ast.Await,
-    getattr(ast, 'NamedExpr', ()), getattr(ast, 'Match', ()), getattr(ast, 'TryStar', ()), # Python feature additions in 3.8+, 3.10+, 3.11+ respectively
+    ast.NamedExpr,
+    getattr(ast, 'Match', ()), getattr(ast, 'TryStar', ()), # Python feature additions in 3.10+ and 3.11+ respectively
     getattr(ast, 'TypeAlias', ()), getattr(ast, 'TypeVar', ()), getattr(ast, 'ParamSpec', ()), getattr(ast, 'TypeVarTuple', ()), # Python feature additions in 3.12+
     getattr(ast, 'TemplateStr', ()), getattr(ast, 'Interpolation', ()), # Python feature additions in 3.14+
 )
