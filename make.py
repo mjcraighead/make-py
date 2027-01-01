@@ -99,30 +99,11 @@ def execute(task: 'Task', verbose: bool) -> None:
     except Exception as e:
         out = str(e)
         code = 1
-    if task.msvc_show_includes:
-        # Parse MSVC /showIncludes output, skipping system headers
-        r = re.compile(r'^Note: including file:\s*(.*)$')
-        (inputs, new_out) = (set(), [])
-        for line in out.rstrip().splitlines(): # XXX .rstrip() is probably not needed here
-            if m := r.match(line):
-                input = normpath(m.group(1))
-                if not input.startswith('c:/program files'):
-                    inputs.add(input)
-            else:
-                new_out.append(line)
-        out = '' if len(new_out) == 1 else '\n'.join(new_out) # drop lone "source.c" line printed by MSVC
-
-        # Write a make-style depfile listing all included headers
-        tmp_path = f'{task.depfile}.tmp'
-        parts = [f'{task.outputs[0]}:', *sorted(inputs)] # we checked for only 1 output at task declaration time
-        with open(tmp_path, 'w', encoding='utf-8') as f:
-            f.write(' \\\n  '.join(parts) + '\n') # add line continuations and indentation
-        os.replace(tmp_path, task.depfile)
-    elif task.output_exclude:
+    if task.output_exclude:
         r = re.compile(task.output_exclude)
         out = '\n'.join(line for line in out.splitlines() if not r.match(line))
     if out and not task.allow_output:
-        code = 1 # any output that hasn't been filtered by msvc_show_includes/output_exclude is an error unless explicitly declared otherwise
+        code = 1 # any output that hasn't been filtered by output_exclude is an error unless explicitly declared otherwise
 
     built_text = 'Built %s.\n' % '\n  and '.join(repr(output) for output in task.outputs)
     if progress_columns is not None: # need to precede "Built [...]" with erasing the current progress indicator
@@ -250,16 +231,15 @@ def schedule(output: str, visited: Set[str], enqueued: Set['Task'], completed: S
     enqueued.add(task)
 
 class Task:
-    __slots__ = ('outputs', 'inputs', 'cwd', 'cmd', 'depfile', 'order_only_inputs', 'msvc_show_includes', 'allow_output', 'output_exclude',
+    __slots__ = ('outputs', 'inputs', 'cwd', 'cmd', 'depfile', 'order_only_inputs', 'allow_output', 'output_exclude',
                  'latency', 'priority', 'path', 'lineno')
-    def __init__(self, outputs, inputs, cwd, cmd, depfile, order_only_inputs, msvc_show_includes, allow_output, output_exclude, latency, path, lineno):
+    def __init__(self, outputs, inputs, cwd, cmd, depfile, order_only_inputs, allow_output, output_exclude, latency, path, lineno):
         self.outputs = tuple(sorted(outputs)) # freeze lists into canonical tuples for downstream logic
         self.inputs = tuple(sorted(inputs))
         self.cwd = cwd
         self.cmd = tuple(cmd) if cmd is not None else cmd
         self.depfile = depfile
         self.order_only_inputs = tuple(sorted(order_only_inputs))
-        self.msvc_show_includes = msvc_show_includes
         self.allow_output = allow_output
         self.output_exclude = output_exclude
         self.latency = latency
@@ -270,7 +250,7 @@ class Task:
     # latency/priority/path/lineno are excluded from signatures because they do not affect the outputs' content.
     # outputs, inputs, and order_only_inputs are included since they alter DAG structure (and thus execution ordering and correctness).
     def signature(self) -> str:
-        info = (self.outputs, self.inputs, self.cwd, self.cmd, self.depfile, self.order_only_inputs, self.msvc_show_includes, self.allow_output, self.output_exclude)
+        info = (self.outputs, self.inputs, self.cwd, self.cmd, self.depfile, self.order_only_inputs, self.allow_output, self.output_exclude)
         return hashlib.sha256(pickle.dumps(info, protocol=5)).hexdigest()
 
 # make.py canonicalized host ABI detection: runs on any plausible system with Python 3.8+.
@@ -295,7 +275,7 @@ def detect_host() -> SimpleNamespace:
 class EvalContext:
     __slots__ = ('cwd', 'env', 'host', 'path', 'shlex')
     def rule(self, outputs, inputs, /, *, cmd=None, depfile=None, order_only_inputs=None,
-             msvc_show_includes=False, allow_output=False, output_exclude=None, latency=1) -> None:
+             allow_output=False, output_exclude=None, latency=1) -> None:
         frame = inspect.currentframe()
         assert frame is not None
         frame = frame.f_back
@@ -310,7 +290,6 @@ class EvalContext:
             expect(not any('/' in o for o in outputs), path, lineno, 'phony rule outputs must not contain path separators')
             expect(depfile is None, path, lineno, 'phony rules cannot have depfiles')
             expect(order_only_inputs is None, path, lineno, 'phony rules cannot have order_only_inputs')
-            expect(msvc_show_includes == False, path, lineno, 'phony rules cannot set msvc_show_includes')
             expect(output_exclude is None, path, lineno, 'phony rules cannot set output_exclude')
             latency = 0 # no command, therefore zero execution latency
         else: # real rule -- must have a command
@@ -332,10 +311,8 @@ class EvalContext:
         order_only_inputs = [normpath(joinpath(cwd, x)) for x in order_only_inputs]
         expect(len(order_only_inputs) == len(set(order_only_inputs)), path, lineno, 'order_only_inputs contains duplicate paths')
         expect(output_exclude is None or isinstance(output_exclude, str), path, lineno, 'output_exclude must be either None or a str')
-        if msvc_show_includes:
-            expect(len(outputs) == 1, path, lineno, 'msvc_show_includes requires only a single output')
 
-        task = Task(outputs, inputs, cwd, cmd, depfile, order_only_inputs, msvc_show_includes, allow_output, output_exclude, latency, path, lineno)
+        task = Task(outputs, inputs, cwd, cmd, depfile, order_only_inputs, allow_output, output_exclude, latency, path, lineno)
         for output in outputs:
             if output in tasks:
                 die(f'ERROR: multiple tasks declare {output!r}:\n'

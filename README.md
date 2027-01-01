@@ -33,7 +33,6 @@ but still **small enough to understand**.
 
 ### 🛠 Supported features
 - Make-like `.d` dependency files for C/C++ header tracking.
-  - Built-in parser for MSVC `/showIncludes` output.
 - Order-only dependencies for generated headers.
 - Multi-target rules (one command generating multiple outputs).
 - Automatic creation of output directories.
