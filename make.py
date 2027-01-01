@@ -104,8 +104,7 @@ def execute(task: 'Task', verbose: bool) -> None:
         r = re.compile(r'^Note: including file:\s*(.*)$')
         (inputs, new_out) = (set(), [])
         for line in out.rstrip().splitlines(): # XXX .rstrip() is probably not needed here
-            m = r.match(line)
-            if m:
+            if m := r.match(line):
                 input = normpath(m.group(1))
                 if not input.startswith('c:/program files'):
                     inputs.add(input)
@@ -406,8 +405,7 @@ def eval_rules_py(ctx: EvalContext, verbose: bool, pathname: str, index: int) ->
 
 def locate_rules_py_dir(path: str) -> Optional[str]:
     for pattern in ('/_out/', '/:'): # look for standard and phony rules
-        i = path.rfind(pattern)
-        if i >= 0:
+        if (i := path.rfind(pattern)) >= 0:
             return path[:i] # rules.py lives in the parent directory
     return None
 
@@ -419,8 +417,7 @@ def discover_rules(ctx: EvalContext, verbose: bool, output: str, visited_files: 
     visited_files.add(output)
 
     # Locate and evaluate the rules.py for this output (if we haven't already evaluated it)
-    rules_py_dir = locate_rules_py_dir(output)
-    if rules_py_dir is None:
+    if (rules_py_dir := locate_rules_py_dir(output)) is None:
         return # this is a source file, not an output file or a phony rule name -- we are done
     if rules_py_dir not in visited_dirs:
         eval_rules_py(ctx, verbose, f'{rules_py_dir}/rules.py', len(visited_dirs))
@@ -572,8 +569,7 @@ def main() -> None:
             if any_tasks_failed:
                 break
             if progress_columns is not None:
-                remaining_count = len((visited - completed) & tasks.keys())
-                if remaining_count:
+                if remaining_count := len((visited - completed) & tasks.keys()):
                     def format_task_outputs(task):
                         outputs = [output.rsplit('/', 1)[-1] for output in task.outputs]
                         return outputs[0] if len(outputs) == 1 else f"[{' '.join(sorted(outputs))}]"
