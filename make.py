@@ -368,7 +368,7 @@ def validate_rules_py_ast(tree, path: str) -> None:
         if isinstance(node, ast.BinOp):
             expect(not isinstance(node.op, ast.Div), path, node.lineno, 'float division (/) not allowed -- use // if you really mean integer division')
             expect(not isinstance(node.op, ast.Pow), path, node.lineno, 'exponentiation operator (**) not allowed')
-        if isinstance(node, ast.Constant) and isinstance(node.value, (bytes, complex, float)): # note: small loophole on 3.6/3.7, which uses ast.Bytes/Num instead
+        if isinstance(node, ast.Constant) and isinstance(node.value, (bytes, complex, float)):
             expect(False, path, node.lineno, f'{type(node.value).__name__} literal not allowed')
 
 SAFE_BUILTINS = (
