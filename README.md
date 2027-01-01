@@ -50,7 +50,7 @@ but still **small enough to understand**.
 
 ### ⚙️ Lightweight by design
 - Entire tool lives in a **single Python file (~600 lines)**.
-- No dependencies beyond Python itself (3.6+).
+- No dependencies beyond Python itself (3.8+).
 
 ## 🧬 Self-assembling dependency graph
 Unlike traditional build systems that require a single root build file or a full upfront analysis pass,
@@ -83,10 +83,10 @@ Python, and make.py keeps your build definitions clean, reproducible, and future
 - Environment variable overrides in rule definitions (with proper signature tracking).
 
 ## 🧾 Requirements
-Python 3.6 or newer.
+Python 3.8 or newer.
 
-*Planned change:* Support for Python 3.6 and 3.7 is planned to be dropped as of January 1, 2027, with
-Python 3.8 becoming the minimum required version.
+*Planned change:* Support for Python 3.8 and 3.9 is planned to be dropped as of January 1, 2028, with
+Python 3.10 becoming the minimum required version.
 
 This change is being announced in advance to accommodate users on long-lived or vendor-managed systems.
 No changes will be made to the minimum Python version before that date.
@@ -103,6 +103,6 @@ tend to obscure beneath layers of machinery that might not be necessary after al
 When your build tool fits in a single file, *debugging* and *trust* become much easier.
 
 ## 📜 License
-Copyright © 2012-2026 Matt Craighead
+Copyright © 2012-2027 Matt Craighead
 
 Released under the terms of the MIT License — see [LICENSE](LICENSE) for details.

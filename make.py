@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 #
 # make.py (https://github.com/mjcraighead/make-py)
-# Copyright (c) 2012-2026 Matt Craighead
+# Copyright (c) 2012-2027 Matt Craighead
 # SPDX-License-Identifier: MIT
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
@@ -272,9 +272,9 @@ class Task:
     # outputs, inputs, and order_only_inputs are included since they alter DAG structure (and thus execution ordering and correctness).
     def signature(self) -> str:
         info = (self.outputs, self.inputs, self.cwd, self.cmd, self.depfile, self.order_only_inputs, self.msvc_show_includes, self.allow_output, self.output_exclude)
-        return hashlib.sha256(pickle.dumps(info, protocol=4)).hexdigest() # XXX bump to protocol=5 once we drop 3.6/3.7 support
+        return hashlib.sha256(pickle.dumps(info, protocol=5)).hexdigest()
 
-# make.py canonicalized host ABI detection: runs on any plausible system in 2026 with Python 3.6+.
+# make.py canonicalized host ABI detection: runs on any plausible system with Python 3.8+.
 # ctx.host.os = normalized OS ABI family (kernel/loader/libc), ctx.host.arch = normalized CPU ISA family.
 os_map = {
     'Windows': 'windows', 'Linux': 'linux', 'Darwin': 'darwin',
