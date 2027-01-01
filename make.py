@@ -281,6 +281,7 @@ class EvalContext:
         frame = frame.f_back
         assert frame is not None
         (path, lineno) = (frame.f_code.co_filename, frame.f_lineno)
+        del frame
         cwd = self.cwd
         if not isinstance(outputs, list):
             expect(isinstance(outputs, str), path, lineno, 'outputs must be either a str or a list')
