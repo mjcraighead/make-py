@@ -133,7 +133,7 @@ def execute(task: 'Task', verbose: bool) -> None:
         if os.name == 'nt':
             quoted_cmd = subprocess.list2cmdline(task.cmd)
         else:
-            quoted_cmd = ' '.join(shlex.quote(x) for x in task.cmd) # XXX switch to shlex.join once we drop 3.6/3.7 support
+            quoted_cmd = shlex.join(task.cmd)
         out = f'{quoted_cmd}\n{out}'
     if code:
         global any_tasks_failed
@@ -512,7 +512,7 @@ def main() -> None:
     ctx.host = detect_host()
     ctx.env = parse_env_args(args.env)
     ctx.path = SimpleNamespace(expanduser=os.path.expanduser) # XXX temporary hole permitted in our sandbox to allow tasks to access ~
-    ctx.shlex = SimpleNamespace(quote=shlex.quote) # for rules that assemble a shell command line
+    ctx.shlex = SimpleNamespace(join=shlex.join, quote=shlex.quote) # for rules that assemble a shell command line
     global default_subprocess_env
     default_subprocess_env = os.environ.copy() if args.inherit_env else minimal_env(ctx) # use hermetic environment unless overridden by --inherit-env
     (visited_files, visited_dirs) = (set(), set())
