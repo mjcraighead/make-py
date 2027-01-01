@@ -50,7 +50,7 @@ task_queue = queue.PriorityQueue()
 event_queue = queue.SimpleQueue()
 priority_queue_counter = itertools.count() # tiebreaker counter to fall back to FIFO when task priorities are the same
 any_tasks_failed = False # global failure flag across all tasks in this run
-default_subprocess_env = None # default inherited env for subprocess.run
+default_subprocess_env: Optional[Dict[str, str]] = None # default inherited env for subprocess.run
 
 try:
     progress_columns = os.get_terminal_size().columns - 1 # avoid last column to prevent line wrap
@@ -335,7 +335,7 @@ BANNED_AST_NODES = (
     getattr(ast, 'TemplateStr', ()), getattr(ast, 'Interpolation', ()), # Python feature additions in 3.14+
 )
 BANNED_ATTRS = {'encode', 'translate', 'maketrans', 'to_bytes', 'from_bytes'} # ban attributes of str and int that don't make sense in our limited type system
-def validate_rules_py_ast(tree, path: str) -> None:
+def validate_rules_py_ast(tree: ast.AST, path: str) -> None:
     for node in ast.walk(tree):
         if isinstance(node, BANNED_AST_NODES):
             expect(False, path, node.lineno, f'{type(node).__name__} not allowed') # type: ignore[attr-defined]
@@ -547,7 +547,7 @@ def main() -> None:
                 break
             if progress_columns is not None:
                 if remaining_count := len((visited - completed) & tasks.keys()):
-                    def format_task_outputs(task):
+                    def format_task_outputs(task: Task) -> str:
                         outputs = [output.rsplit('/', 1)[-1] for output in task.outputs]
                         return outputs[0] if len(outputs) == 1 else f"[{' '.join(sorted(outputs))}]"
                     names = ' '.join(sorted(format_task_outputs(task) for task in running))
